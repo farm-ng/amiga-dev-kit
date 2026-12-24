@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import posthog from 'posthog-js';
+
+// posthog-docusaurus initialises window.posthog in production builds only, so
+// it is undefined under `yarn start`. Importing posthog-js here would give a
+// second instance that is never initialised and drops every event.
+function captureFeedback(feedback) {
+    window.posthog?.capture('page_feedback', {
+        page: window.location.pathname,
+        feedback,
+    });
+}
 
 function FeedbackButtons() {
     const [liked, setLiked] = useState(false);
@@ -7,18 +16,12 @@ function FeedbackButtons() {
 
     const handleLikeClick = () => {
         setLiked(true);
-        posthog.capture('page_feedback', {
-            page: window.location.pathname,
-            feedback: 'like'
-          });
+        captureFeedback('like');
     };
 
     const handleDislikeClick = () => {
         setDisliked(true);
-        posthog.capture('page_feedback', {
-            page: window.location.pathname,
-            feedback: 'dislike'
-          });
+        captureFeedback('dislike');
     };
 
     return (
